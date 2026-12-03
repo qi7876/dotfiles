@@ -10,7 +10,6 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export EDITOR='nvim'
 export VISUAL="$EDITOR"
 export SUDO_EDITOR="$EDITOR"
-export UV_DEFAULT_INDEX='https://mirrors.aliyun.com/pypi/simple/'
 export http_proxy='http://127.0.0.1:7890'
 export HTTP_PROXY="$http_proxy"
 export https_proxy="$http_proxy"
