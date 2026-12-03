@@ -42,7 +42,7 @@ conflict_count=0
 for config_dir in "$HOME/.config" "$HOME/.config/nvim" "$HOME/.config/fish"; do
         check_directory "$config_dir"
 done
-for local_file in "$HOME/.git-credentials" "$HOME/.secrets.sh"; do
+for local_file in "$HOME/.git-credentials" "$HOME/.local.sh"; do
         if test -L "$local_file" || { test -e "$local_file" && ! test -f "$local_file"; }; then
                 report_conflict "$local_file" 'expected a regular local file'
         fi
@@ -76,7 +76,7 @@ fi
 
 umask 077
 mkdir -p "$HOME/.config" "$HOME/.config/nvim" "$HOME/.config/fish"
-for local_file in "$HOME/.git-credentials" "$HOME/.secrets.sh"; do
+for local_file in "$HOME/.git-credentials" "$HOME/.local.sh"; do
         if ! test -e "$local_file"; then
                 printf '' >"$local_file"
         fi
