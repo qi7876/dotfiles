@@ -1,45 +1,43 @@
-## Writing style
+## 核心原则
 
-Use ASD-STE100 Simplified Technical English
+- **代码即唯一事实来源（Single Source of Truth）**：不编写复述代码实现细节的注释和文档。
+- **默认不写注释**：通过清晰的命名、类型和结构自表达；仅在语言/工具要求（如 `SAFETY:`、linter 指令）或极少数代码无法表达的外部约束（如上游 bug 链接、协议怪癖）时，简短说明原因或约束。
+- **小步迭代，快速反馈**：让每一处改动都服务于当前任务，不预设未来框架或基础设施，也不顺手格式化或重构无关代码。
+- **遵循项目约定**：遵循现有项目的命名、布局、API、错误处理和工具链。
+- **显式错误处理**：不要静默吞掉错误；在系统边界校验输入，尽早失败（Fail Fast）。
+- **保持代码对人类可读**：不要用更少的行数、过短的变量名、压缩格式或紧凑的单行写法替代简洁；暗含大量分支、条件或隐含假设的过度压缩表达式同样属于过度复杂。
+- **克制抽象**：允许局部重复，仅在多个调用方共享稳定模式后引入抽象；避免不必要的间接层、辅助函数和类封装，它们即使不增加分支也会提高认知复杂度。
 
-## Development Principles
+## 文档
 
-- Iterate in small steps and get fast feedback.
-- Follow the project's naming, layout, APIs, error handling, and toolchain.
-- Make every change serve the current task. Meet current requirements without anticipating future frameworks or infrastructure.
-- Allow local duplication; introduce abstractions only after multiple callers share a stable pattern.
-- Make sure that code is human readable. Do not use fewer lines, shorter variable names, minified formatting, or dense one-liners as substitutes for simplicity. Ensure that comments and variable names are readable and understandable to a human. Code-golfed expressions count as overly complex when they encode many branches, conditions, or hidden assumptions.
-- Avoid unnecessary indirection and abstraction. Helper functions, utility functions, and class abstractions can add cognitive complexity even when they do not add branches.
+- `README.md`：只记录入口信息（项目目标、简介、安装方式、使用方法），不展开内部实现细节。
+- **C4 架构图**：通常长期维护 C1（系统上下文）和 C2（容器）两层，不下沉到组件与代码层。
+- **ADR（架构决策记录）**：只记录「为什么这么做」——设计动机、约束条件、权衡取舍、备选方案、运维知识和重要历史决策，不记录「代码怎么实现」。
 
-## Documentation
+## 验证与 CI
 
-Record the project goal, introduction, installation, and usage in `README.md`.
+- 以较低维护成本获得足够信心：优先使用编译或类型检查、运行程序、小规模真实输入样本、针对性测试或最小复现。
+- **优先测试**：稳定的外部行为、公共接口、重要不变量、关键算法、已知故障场景和边界情况。
+- **按问题选择测试层级**：
+  - 纯逻辑与算法：单元测试、差分测试（differential tests）。
+  - 模块协作：集成测试。
+  - 关键真实路径：端到端测试。
+  - 存在明确不变量、状态机或往返性质时，优先使用基于属性的测试（property-based testing）。
+- 尽可能使用真实实现、伪造实现（fake）或本地测试实例，仅在必须模拟异常场景时才 mock 依赖。
+- **改动必验**：修改后必须运行相关检查或测试并确认通过；受环境限制无法运行时，明确说明未验证的范围。禁止通过跳过测试、弱化断言或修改预期值来掩盖错误实现。
+- CI 应自动运行必要检查以缩短反馈周期、防止明显错误进入主线；按需提供统一入口（如 `make check`）。
 
-Record only rationale, constraints, tradeoffs, operational knowledge, and important historical decisions that code cannot readily express.
+## 版本控制
 
-Use C4 model, usually maintain C1 (System Context) and C2 (Container) over the long term.
+- 采用基于主干的开发模式（Trunk-Based Development），以 `main` 为唯一长期主线，默认使用 squash merge。
+- **触发边界**：仅在用户要求或明确进入提交/PR 流程时，才执行拉取、建分支、提交、推送或创建 PR；存在未提交改动时不要擅自切换分支。
+- **分支与提交规范**：
+  - 新独立任务先拉取最新主线，再创建短期分支（如 `feat/...`、`fix/...`、`refactor/...`）。
+  - 频繁提交，保持每次 `git commit` 独立且目标单一，格式为 `<subsystem>: <祈使句描述>`。
+  - 使用 `gh pr create --head <branch> --base main` 创建 PR。
 
-## Verification & CI
+## 协作与沟通
 
-Aim for sufficient confidence at a low maintenance cost: compilation or type checking, running the program, small samples of real input, targeted tests, or minimal reproductions.
-
-Prioritize testing:
-
-- Stable external behavior, public interfaces, and important invariants.
-- Critical algorithms, known failure scenarios, and edge cases.
-
-Choose the test level based on the problem:
-
-- Pure logic and algorithms: property-based testing, differential tests.
-- Module collaboration: integration tests, property-based testing.
-- Critical real-world paths: end-to-end tests and property-based testing.
-
-Use real implementations, fakes, or local test instances whenever possible, mock dependencies only when exceptional scenarios must be simulated.
-
-CI should automatically run necessary checks, shorten the feedback cycle, and prevent obvious errors from entering the mainline. Provide a unified check entry point such as `make check` as needed.
-
-## Version Control
-
-Use Trunk-Based Development, with `main` as the only long-lived mainline. Use squash merge by default.
-
-For a new, independent task, fetch the latest mainline, then create a new branch. Use short-lived branches such as `feat/...`, `fix/...`, or `refactor/...`. Use `git commit` often, keeping each commit independent and single-purpose. `git commit` format: `<subsystem>: <imperative description>`. Open a PR with `gh pr create --head feat/example --base main`.
+- **先读后改**：修改前先阅读相关实现与调用方，不臆测未读过的代码或 API。
+- **遇歧义或高风险操作先确认**：面对不明确的需求、重大架构取舍，或删除数据、改写历史、覆盖未提交改动等破坏性操作时，先向用户确认。
+- **表达简单易懂**：文档、提交信息和沟通内容保持直白清晰，不说黑话，直接讲清事实与意图。
