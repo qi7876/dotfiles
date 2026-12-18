@@ -1,6 +1,6 @@
 # dotfiles
 
-Requires Git, Bash 5+, Fish, fzf, zoxide, jq, Neovim, and ripgrep.
+Requires Git, Fish, fzf, zoxide, Neovim, and ripgrep.
 
 ```sh
 ./scripts/install.sh
